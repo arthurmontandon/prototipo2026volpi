@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ônix Construções — Arquitetura que Transforma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Prata&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Space Grotesk', sans-serif; background: #0a0a0a; color: #e8e6e1; overflow-x: hidden; }
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+::selection { background: #c9a84c; color: #0a0a0a; }
+
+/* === GEOMETRIC OVERLAY === */
+.geo-grid { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.08; }
+.geo-grid::before { content: ''; position: absolute; inset: 0; background-image: 
+  linear-gradient(rgba(201,168,76,.12) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(201,168,76,.12) 1px, transparent 1px);
+  background-size: 60px 60px; }
+
+/* === NAV === */
+nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; padding: 1.5rem 3rem; display: flex; justify-content: space-between; align-items: center; transition: .4s; mix-blend-mode: difference; }
+nav.scrolled { background: rgba(10,10,10,.92); backdrop-filter: blur(20px); mix-blend-mode: normal; padding: 1rem 3rem; border-bottom: 1px solid rgba(201,168,76,.15); }
+.logo { font-family: 'Prata', serif; font-size: 1.6rem; letter-spacing: 2px; }
+.logo span { color: #c9a84c; }
+.nav-links { display: flex; gap: 2.5rem; }
+.nav-links a { font-size: .8rem; text-transform: uppercase; letter-spacing: 3px; font-weight: 400; position: relative; padding-bottom: 4px; }
+.nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: #c9a84c; transition: .4s; }
+.nav-links a:hover::after { width: 100%; }
+.menu-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.menu-toggle span { width: 28px; height: 2px; background: #e8e6e1; transition: .3s; }
+
+/* === HERO === */
+.hero { position: relative; height: 100vh; min-height: 700px; display: flex; align-items: center; overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; }
+.hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(10,10,10,.85) 0%, rgba(10,10,10,.4) 50%, rgba(10,10,10,.85) 100%); }
+.hero-bg img { width: 100%; height: 100%; object-fit: cover; }
+.hero-spline { position: absolute; top: 0; right: 0; width: 55%; height: 100%; background: linear-gradient(135deg, transparent 30%, rgba(201,168,76,.08) 100%); clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%); }
+.hero-content { position: relative; z-index: 2; padding: 0 6rem; max-width: 800px; }
+.hero-tag { display: inline-block; font-size: .7rem; text-transform: uppercase; letter-spacing: 5px; color: #c9a84c; border: 1px solid rgba(201,168,76,.3); padding: .5rem 1.2rem; margin-bottom: 2rem; }
+.hero h1 { font-family: 'Prata', serif; font-size: 5rem; line-height: 1.05; margin-bottom: 1.5rem; }
+.hero h1 em { font-style: normal; color: #c9a84c; }
+.hero p { font-size: 1.05rem; line-height: 1.7; color: rgba(232,230,225,.7); max-width: 520px; margin-bottom: 2.5rem; }
+.hero-actions { display: flex; gap: 1.2rem; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: .8rem; padding: 1rem 2rem; font-family: 'Space Grotesk', sans-serif; font-size: .8rem; text-transform: uppercase; letter-spacing: 3px; border: none; cursor: pointer; transition: .4s; }
+.btn-primary { background: #c9a84c; color: #0a0a0a; }
+.btn-primary:hover { background: #dab85c; transform: translateY(-2px); }
+.btn-outline { background: transparent; border: 1px solid rgba(232,230,225,.3); color: #e8e6e1; }
+.btn-outline:hover { border-color: #c9a84c; color: #c9a84c; transform: translateY(-2px); }
+.hero-scroll { position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .5rem; color: rgba(232,230,225,.4); font-size: .6rem; letter-spacing: 4px; text-transform: uppercase; }
+.hero-scroll .line { width: 1px; height: 40px; background: linear-gradient(to bottom, rgba(232,230,225,.4), transparent); }
+
+/* === SECTIONS COMMON === */
+section { position: relative; z-index: 1; }
+.section-header { text-align: center; margin-bottom: 5rem; }
+.section-tag { display: inline-block; font-size: .65rem; text-transform: uppercase; letter-spacing: 5px; color: #c9a84c; margin-bottom: 1rem; }
+.section-title { font-family: 'Prata', serif; font-size: 3rem; line-height: 1.15; }
+.section-desc { color: rgba(232,230,225,.6); max-width: 560px; margin: 1rem auto 0; line-height: 1.7; }
+.section-dark { background: #0a0a0a; padding: 8rem 0; }
+.section-light { background: #111110; padding: 8rem 0; }
+.section-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(201,168,76,.2), transparent); margin: 0 3rem; }
+
+/* === ABOUT === */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; padding: 0 6rem; max-width: 1400px; margin: 0 auto; }
+.about-image { position: relative; }
+.about-image img { width: 100%; height: 500px; object-fit: cover; }
+.about-image-frame { position: absolute; top: 20px; left: 20px; right: 20px; bottom: 20px; border: 1px solid rgba(201,168,76,.2); pointer-events: none; }
+.about-text h2 { font-family: 'Prata', serif; font-size: 2.8rem; line-height: 1.15; margin-bottom: 1.5rem; }
+.about-text h2 span { color: #c9a84c; }
+.about-text p { color: rgba(232,230,225,.6); line-height: 1.8; margin-bottom: 2rem; }
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; margin-top: 3rem; }
+.stat-item h3 { font-family: 'Prata', serif; font-size: 2.5rem; color: #c9a84c; }
+.stat-item p { font-size: .75rem; text-transform: uppercase; letter-spacing: 2px; color: rgba(232,230,225,.4); margin: 0; }
+
+/* === PROJECTS === */
+.projects-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 2px; max-width: 1400px; margin: 0 auto; padding: 0 3rem; }
+.project-card { position: relative; overflow: hidden; cursor: pointer; }
+.project-card img { width: 100%; height: 420px; object-fit: cover; transition: .6s; }
+.project-card:hover img { transform: scale(1.05); }
+.project-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,10,.9) 0%, transparent 60%); display: flex; flex-direction: column; justify-content: flex-end; padding: 2.5rem; opacity: 0; transition: .4s; }
+.project-card:hover .project-overlay { opacity: 1; }
+.project-overlay h3 { font-family: 'Prata', serif; font-size: 1.6rem; margin-bottom: .3rem; }
+.project-overlay p { font-size: .8rem; color: rgba(232,230,225,.6); text-transform: uppercase; letter-spacing: 2px; }
+.project-tall img { height: 580px; }
+.projects-sub { display: grid; gap: 2px; }
+.projects-sub .project-card img { height: 289px; }
+.project-static .project-overlay { opacity: 1; background: linear-gradient(to top, rgba(10,10,10,.85) 0%, transparent 50%); }
+
+/* === SERVICES === */
+.services-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; max-width: 1400px; margin: 0 auto; padding: 0 3rem; }
+.service-card { background: #141412; padding: 3rem 2rem; text-align: center; transition: .4s; position: relative; overflow: hidden; }
+.service-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: #c9a84c; transform: scaleX(0); transition: .4s; transform-origin: left; }
+.service-card:hover::before { transform: scaleX(1); }
+.service-card:hover { background: #1a1a18; transform: translateY(-4px); }
+.service-icon { width: 60px; height: 60px; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(201,168,76,.2); font-size: 1.4rem; color: #c9a84c; }
+.service-card h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: .8rem; }
+.service-card p { font-size: .85rem; color: rgba(232,230,225,.5); line-height: 1.7; }
+
+/* === DIFFERENTIALS === */
+.diffs-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; max-width: 1400px; margin: 0 auto; padding: 0 3rem; }
+.diff-card { padding: 4rem 3rem; text-align: center; background: #141412; position: relative; }
+.diff-number { font-family: 'Prata', serif; font-size: 4rem; color: rgba(201,168,76,.08); position: absolute; top: 1rem; right: 2rem; line-height: 1; }
+.diff-icon { font-size: 2rem; color: #c9a84c; margin-bottom: 1.5rem; }
+.diff-card h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: .8rem; }
+.diff-card p { font-size: .85rem; color: rgba(232,230,225,.5); line-height: 1.7; }
+
+/* === GALLERY === */
+.gallery-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; max-width: 1400px; margin: 0 auto; padding: 0 3rem; }
+.gallery-item { overflow: hidden; position: relative; }
+.gallery-item img { width: 100%; height: 300px; object-fit: cover; transition: .5s; }
+.gallery-item:hover img { transform: scale(1.08); }
+.gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+.gallery-item:nth-child(1) img { height: 602px; }
+.gallery-item:nth-child(4) { grid-column: span 2; }
+
+/* === TESTIMONIALS === */
+.testimonials { max-width: 900px; margin: 0 auto; padding: 0 3rem; text-align: center; }
+.testimonial-card { display: none; }
+.testimonial-card.active { display: block; }
+.testimonial-text { font-size: 1.3rem; line-height: 1.8; color: rgba(232,230,225,.7); font-style: italic; margin-bottom: 2rem; }
+.testimonial-author { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.testimonial-author img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+.testimonial-author strong { font-size: .9rem; }
+.testimonial-author span { font-size: .75rem; color: rgba(232,230,225,.4); }
+.testimonial-dots { display: flex; justify-content: center; gap: .5rem; margin-top: 2rem; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(232,230,225,.15); cursor: pointer; transition: .3s; }
+.dot.active { background: #c9a84c; width: 30px; border-radius: 4px; }
+
+/* === CONTACT === */
+.contact-wrapper { display: grid; grid-template-columns: 1fr 1fr; max-width: 1200px; margin: 0 auto; padding: 0 3rem; gap: 4rem; align-items: start; }
+.contact-info h3 { font-family: 'Prata', serif; font-size: 2.2rem; margin-bottom: 1rem; }
+.contact-info p { color: rgba(232,230,225,.5); line-height: 1.7; margin-bottom: 2rem; }
+.contact-detail { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; color: rgba(232,230,225,.6); font-size: .9rem; }
+.contact-detail i { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(201,168,76,.2); color: #c9a84c; font-size: .9rem; }
+.contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+.contact-form input, .contact-form textarea, .contact-form select { background: #141412; border: 1px solid rgba(232,230,225,.1); padding: 1rem 1.2rem; font-family: 'Space Grotesk', sans-serif; font-size: .9rem; color: #e8e6e1; outline: none; transition: .3s; }
+.contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus { border-color: #c9a84c; }
+.contact-form textarea { height: 120px; resize: none; }
+.contact-form button { background: #c9a84c; color: #0a0a0a; border: none; padding: 1rem 2rem; font-family: 'Space Grotesk', sans-serif; font-size: .8rem; text-transform: uppercase; letter-spacing: 3px; cursor: pointer; transition: .4s; align-self: flex-start; }
+.contact-form button:hover { background: #dab85c; }
+
+/* === FOOTER === */
+footer { background: #070707; border-top: 1px solid rgba(201,168,76,.08); padding: 4rem 3rem 2rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; max-width: 1400px; margin: 0 auto; }
+.footer-brand .logo { font-size: 1.3rem; margin-bottom: 1rem; display: inline-block; }
+.footer-brand p { color: rgba(232,230,225,.4); font-size: .85rem; line-height: 1.7; max-width: 320px; }
+.footer-col h4 { font-size: .7rem; text-transform: uppercase; letter-spacing: 3px; color: #c9a84c; margin-bottom: 1.5rem; }
+.footer-col ul li { margin-bottom: .8rem; }
+.footer-col ul a { font-size: .85rem; color: rgba(232,230,225,.4); transition: .3s; }
+.footer-col ul a:hover { color: #c9a84c; }
+.footer-social { display: flex; gap: 1rem; margin-top: 1.5rem; }
+.footer-social a { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(232,230,225,.1); color: rgba(232,230,225,.4); transition: .3s; }
+.footer-social a:hover { border-color: #c9a84c; color: #c9a84c; }
+.footer-bottom { text-align: center; padding-top: 2rem; margin-top: 3rem; border-top: 1px solid rgba(232,230,225,.06); font-size: .75rem; color: rgba(232,230,225,.3); letter-spacing: 1px; }
+
+/* === ANIMATIONS === */
+.reveal { opacity: 0; transform: translateY(40px); transition: .8s cubic-bezier(.25,.1,.25,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+.reveal-delay-4 { transition-delay: .4s; }
+
+/* === MOUSE FOLLOWER === */
+.mf { position: fixed; width: 40px; height: 40px; border: 1px solid rgba(201,168,76,.3); border-radius: 50%; pointer-events: none; z-index: 9999; transition: .1s; transform: translate(-50%,-50%); mix-blend-mode: difference; }
+.mf-dot { position: fixed; width: 4px; height: 4px; background: #c9a84c; border-radius: 50%; pointer-events: none; z-index: 9999; transition: .03s; transform: translate(-50%,-50%); }
+
+/* === RESPONSIVE === */
+@media (max-width: 1024px) {
+  .hero h1 { font-size: 3.5rem; }
+  .hero-content { padding: 0 3rem; }
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; padding: 0 3rem; }
+  .services-grid { grid-template-columns: repeat(2,1fr); }
+  .diffs-grid { grid-template-columns: repeat(2,1fr); }
+  .gallery-grid { grid-template-columns: repeat(2,1fr); }
+  .gallery-item:nth-child(1) { grid-column: span 1; grid-row: span 1; }
+  .gallery-item:nth-child(1) img { height: 300px; }
+  .gallery-item:nth-child(4) { grid-column: span 1; }
+  .footer-grid { grid-template-columns: repeat(2,1fr); }
+  .contact-wrapper { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .menu-toggle { display: flex; }
+  .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: rgba(10,10,10,.98); padding: 2rem; gap: 1.5rem; }
+  .hero h1 { font-size: 2.5rem; }
+  .hero-content { padding: 0 2rem; }
+  .hero-actions { flex-direction: column; align-items: flex-start; }
+  .services-grid { grid-template-columns: 1fr; }
+  .diffs-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .gallery-item:nth-child(1) img { height: 250px; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .project-tall img { height: 300px; }
+  .stats-row { grid-template-columns: 1fr; text-align: center; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .section-title { font-size: 2rem; }
+  .about-text h2 { font-size: 2rem; }
+  .mf, .mf-dot { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="geo-grid"></div>
+<div class="mf" id="mf"></div>
+<div class="mf-dot" id="mf-dot"></div>
+
+<nav id="nav">
+  <div class="logo">Ô<span>N</span>IX</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#hero">Início</a></li>
+    <li><a href="#about">Sobre</a></li>
+    <li><a href="#projects">Projetos</a></li>
+    <li><a href="#services">Serviços</a></li>
+    <li><a href="#gallery">Galeria</a></li>
+    <li><a href="#contact">Contato</a></li>
+  </ul>
+  <div class="menu-toggle" id="menuToggle">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600&q=80" alt="Arquitetura">
+  </div>
+  <div class="hero-spline"></div>
+  <div class="hero-content">
+    <span class="hero-tag">Fundada em 2012</span>
+    <h1>Construindo o<br><em>futuro</em> com<br>propósito</h1>
+    <p>Há mais de uma década transformando sonhos em endereços. A Ônix nasceu para criar espaços que transcendem o ordinário — onde cada detalhe carrega intenção e cada obra conta uma história.</p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">Ver Projetos <i class="fas fa-arrow-right"></i></a>
+      <a href="#contact" class="btn btn-outline">Fale Conosco</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Role</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<section class="section-dark" id="about">
+  <div class="about-grid">
+    <div class="about-image reveal">
+      <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&q=80" alt="Escritório Ônix">
+      <div class="about-image-frame"></div>
+    </div>
+    <div class="about-text">
+      <span class="section-tag">Quem Somos</span>
+      <h2>Mais que uma construtora,<br><span>uma curadoria</span> de espaços</h2>
+      <p>A Ônix Construções nasceu da insatisfação com o mercado imobiliário tradicional. Nossa abordagem combina rigor técnico com sensibilidade artística, resultando em empreendimentos que dialogam com a cidade e com quem os habita.</p>
+      <p>Com mais de 420 mil m² construídos e 28 projetos entregues, somos referência em arquitetura contemporânea no Brasil.</p>
+      <div class="stats-row">
+        <div class="stat-item">
+          <h3 data-count="420">0</h3>
+          <p>Mil m² Construídos</p>
+        </div>
+        <div class="stat-item">
+          <h3 data-count="28">0</h3>
+          <p>Projetos Entregues</p>
+        </div>
+        <div class="stat-item">
+          <h3 data-count="15">0</h3>
+          <p>Anos de Experiência</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-light" id="projects">
+  <div class="section-header reveal">
+    <span class="section-tag">Portfólio</span>
+    <h2 class="section-title">Projetos que<br>definem paisagens</h2>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card project-tall reveal">
+      <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80" alt="Residencial Harmonia">
+      <div class="project-overlay">
+        <h3>Residencial Harmonia</h3>
+        <p>São Paulo, SP — 2024</p>
+      </div>
+    </div>
+    <div class="projects-sub">
+      <div class="project-card reveal reveal-delay-1">
+        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80" alt="Torre Aurora">
+        <div class="project-overlay">
+          <h3>Torre Aurora</h3>
+          <p>Belo Horizonte, MG — 2023</p>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-2">
+        <img src="https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=600&q=80" alt="Parque Vivência">
+        <div class="project-overlay">
+          <h3>Parque Vivência</h3>
+          <p>Curitiba, PR — 2022</p>
+        </div>
+      </div>
+      <div class="project-card project-static reveal reveal-delay-3">
+        <img src="https://images.unsplash.com/photo-1600566753086-00f18f6b8792?w=600&q=80" alt="Edifício Ônix">
+        <div class="project-overlay">
+          <h3>Edifício Ônix</h3>
+          <p>Brasília, DF — 2025</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-dark" id="services">
+  <div class="section-header reveal">
+    <span class="section-tag">Atuação</span>
+    <h2 class="section-title">Soluções integradas<br>em construção civil</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-icon"><i class="fas fa-building"></i></div>
+      <h3>Incorporadora</h3>
+      <p>Do planejamento ao lançamento, desenvolvemos empreendimentos residenciais e comerciais com visão de futuro.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-icon"><i class="fas fa-drafting-compass"></i></div>
+      <h3>Projetos Executivos</h3>
+      <p>Elaboramos projetos arquitetônicos, estruturais e complementares com precisão e inovação tecnológica.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-icon"><i class="fas fa-hard-hat"></i></div>
+      <h3>Gerenciamento</h3>
+      <p>Gestão completa de obras com metodologias ágeis, controle de custos e prazos rigoroso.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-4">
+      <div class="service-icon"><i class="fas fa-home"></i></div>
+      <h3>Reforma & Retrofit</h3>
+      <p>Transformamos espaços existentes com soluções contemporâneas sem perder a essência original.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-light" id="differentials">
+  <div class="section-header reveal">
+    <span class="section-tag">Diferenciais</span>
+    <h2 class="section-title">O que nos torna<br>diferentes</h2>
+  </div>
+  <div class="diffs-grid">
+    <div class="diff-card reveal reveal-delay-1">
+      <div class="diff-number">01</div>
+      <div class="diff-icon"><i class="fas fa-leaf"></i></div>
+      <h3>Sustentabilidade</h3>
+      <p>Certificação LEED em todos os projetos. Uso de materiais reciclados, energia solar e gestão de resíduos.</p>
+    </div>
+    <div class="diff-card reveal reveal-delay-2">
+      <div class="diff-number">02</div>
+      <div class="diff-icon"><i class="fas fa-cube"></i></div>
+      <h3>Design Autoral</h3>
+      <p>Cada projeto é único. Trabalhamos com arquitetos parceiros para garantir identidade e originalidade.</p>
+    </div>
+    <div class="diff-card reveal reveal-delay-3">
+      <div class="diff-number">03</div>
+      <div class="diff-icon"><i class="fas fa-shield-alt"></i></div>
+      <h3>Garantia Estendida</h3>
+      <p>Oferecemos 10 anos de garantia estrutural e assistência pós-obra com equipe dedicada.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-dark" id="gallery">
+  <div class="section-header reveal">
+    <span class="section-tag">Galeria</span>
+    <h2 class="section-title">Espaços que<br>inspiram</h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1600607687644-c7171b42498b?w=800&q=80" alt="Galeria 1"></div>
+    <div class="gallery-item reveal reveal-delay-1"><img src="https://images.unsplash.com/photo-1600566752376-1c4036e9ae4d?w=600&q=80" alt="Galeria 2"></div>
+    <div class="gallery-item reveal reveal-delay-2"><img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80" alt="Galeria 3"></div>
+    <div class="gallery-item reveal reveal-delay-3"><img src="https://images.unsplash.com/photo-1600585154084-4e5fe7c39198?w=800&q=80" alt="Galeria 4"></div>
+    <div class="gallery-item reveal reveal-delay-4"><img src="https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=600&q=80" alt="Galeria 5"></div>
+    <div class="gallery-item reveal reveal-delay-5"><img src="https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=600&q=80" alt="Galeria 6"></div>
+  </div>
+</section>
+
+<section class="section-light" id="testimonials">
+  <div class="section-header reveal">
+    <span class="section-tag">Depoimentos</span>
+    <h2 class="section-title">O que dizem<br>nossos clientes</h2>
+  </div>
+  <div class="testimonials">
+    <div class="testimonial-card active">
+      <p class="testimonial-text">"A Ônix transformou nossa visão em realidade. Cada detalhe foi pensado com cuidado e a equipe esteve presente em todas as etapas. Superou todas as expectativas."</p>
+      <div class="testimonial-author">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80" alt="Cliente">
+        <div>
+          <strong>Ricardo Almeida</strong>
+          <span>Residencial Harmonia</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <p class="testimonial-text">"Profissionalismo e excelência definem a Ônix. O projeto da Torre Aurora foi entregue no prazo e com uma qualidade que impressionou todos os envolvidos."</p>
+      <div class="testimonial-author">
+        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80" alt="Cliente">
+        <div>
+          <strong>Ana Beatriz Costa</strong>
+          <span>Torre Aurora</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <p class="testimonial-text">"Contratamos para um retrofit desafiador e o resultado foi impecável. A equipe respeitou o prazo, o orçamento e ainda trouxe ideias que melhoraram o projeto original."</p>
+      <div class="testimonial-author">
+        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80" alt="Cliente">
+        <div>
+          <strong>Carlos Mendes</strong>
+          <span>Edifício Comercial Centro</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-dots">
+      <span class="dot active" data-index="0"></span>
+      <span class="dot" data-index="1"></span>
+      <span class="dot" data-index="2"></span>
+    </div>
+  </div>
+</section>
+
+<section class="section-dark" id="contact">
+  <div class="section-header reveal">
+    <span class="section-tag">Contato</span>
+    <h2 class="section-title">Vamos construir<br>algo juntos?</h2>
+  </div>
+  <div class="contact-wrapper">
+    <div class="contact-info reveal">
+      <h3>Agende uma conversa</h3>
+      <p>Estamos prontos para ouvir seu projeto. Entre em contato e descubra como podemos transformar sua ideia em realidade.</p>
+      <div class="contact-detail">
+        <i class="fas fa-map-marker-alt"></i>
+        <span>Rua dos Arquitetos, 245 — Jardins, São Paulo — SP</span>
+      </div>
+      <div class="contact-detail">
+        <i class="fas fa-phone"></i>
+        <span>(11) 99999-8888</span>
+      </div>
+      <div class="contact-detail">
+        <i class="fas fa-envelope"></i>
+        <span>contato@onixconstrucoes.com.br</span>
+      </div>
+      <div class="contact-detail">
+        <i class="fas fa-clock"></i>
+        <span>Seg–Sex: 8h–18h | Sáb: 9h–13h</span>
+      </div>
+    </div>
+    <form class="contact-form reveal reveal-delay-1" onsubmit="event.preventDefault();alert('Obrigado pelo contato! Em breve responderemos.')">
+      <input type="text" placeholder="Nome completo" required>
+      <input type="email" placeholder="E-mail" required>
+      <input type="tel" placeholder="WhatsApp">
+      <select>
+        <option value="">Tipo de interesse</option>
+        <option>Residencial</option>
+        <option>Comercial</option>
+        <option>Corretagem</option>
+        <option>Parceria</option>
+      </select>
+      <textarea placeholder="Conte-nos sobre seu projeto..." required></textarea>
+      <button type="submit">Enviar Mensagem <i class="fas fa-arrow-right"></i></button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Ô<span>N</span>IX</div>
+      <p>Há 15 anos construindo com propósito, integridade e visão de futuro. Cada projeto é uma oportunidade de transformar o amanhã.</p>
+      <div class="footer-social">
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Navegação</h4>
+      <ul>
+        <li><a href="#hero">Início</a></li>
+        <li><a href="#about">Sobre</a></li>
+        <li><a href="#projects">Projetos</a></li>
+        <li><a href="#services">Serviços</a></li>
+        <li><a href="#gallery">Galeria</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Serviços</h4>
+      <ul>
+        <li><a href="#">Incorporação</a></li>
+        <li><a href="#">Projetos</a></li>
+        <li><a href="#">Gerenciamento</a></li>
+        <li><a href="#">Reforma</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Política de Privacidade</a></li>
+        <li><a href="#">Termos de Uso</a></li>
+        <li><a href="#">LGPD</a></li>
+        <li><a href="#">Trabalhe Conosco</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Ônix Construções Ltda. Todos os direitos reservados.<br>
+    Desenvolvido por <strong>VolpiLab</strong> - Web Studio
+  </div>
+</footer>
+
+<script>
+// NAV
+const nav = document.getElementById('nav');
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 80));
+menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+// MOUSE FOLLOWER
+const mf = document.getElementById('mf');
+const mfDot = document.getElementById('mf-dot');
+document.addEventListener('mousemove', e => {
+  mf.style.left = e.clientX + 'px';
+  mf.style.top = e.clientY + 'px';
+  mfDot.style.left = e.clientX + 'px';
+  mfDot.style.top = e.clientY + 'px';
+});
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// COUNTER ANIMATION
+const counters = document.querySelectorAll('[data-count]');
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target;
+      const target = +el.getAttribute('data-count');
+      let current = 0;
+      const step = Math.ceil(target / 60);
+      const interval = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(interval); }
+        el.textContent = current + (target > 100 ? '' : '');
+      }, 25);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: .5 });
+counters.forEach(c => counterObserver.observe(c));
+
+// TESTIMONIALS
+const dots = document.querySelectorAll('.dot');
+const cards = document.querySelectorAll('.testimonial-card');
+dots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    const idx = +dot.dataset.index;
+    cards.forEach(c => c.classList.remove('active'));
+    dots.forEach(d => d.classList.remove('active'));
+    cards[idx].classList.add('active');
+    dot.classList.add('active');
+  });
+});
+setInterval(() => {
+  const active = document.querySelector('.dot.active');
+  const next = active.nextElementSibling || dots[0];
+  next.click();
+}, 5000);
+
+// CLOSE MOBILE NAV
+document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+</script>
+</body>
+</html>
